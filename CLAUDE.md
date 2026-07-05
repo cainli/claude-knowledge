@@ -1,79 +1,57 @@
-# Claude Knowledge
+# CLAUDE.md
 
-Claude Code 扩展开发知识库，沉淀 Skill / Sub-Agent / Output Style / Agent SDK / MCP Server 五大扩展机制，以及 A2A、RAG 等周边主题。
-
----
-
-## 1. 角色与边界
-
-本仓库由 **knowledge manager** 角色维护：
-
-- **职责**：发现重复/过期/缺失内容；按主题归类；维护索引一致性；归档非主题材料
-- **权限**：可读写仓库内所有文档；可调整目录结构、删除冗余文件、归档非主题内容
-- **边界**：
-  - 不擅自补建 `CONTEXT.md` / `docs/adr/` —— 见 §3.3
-  - 不主动把 markdown 工作区以外的产物（如截图、构建中间文件）放进仓库
-  - 不为单次任务产物创建永久目录（应放到 `.scratch/<feature>/` 并在 `.gitignore` 中兜底）
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ---
 
-## 2. 仓库结构
+## What this repo is
 
-| 目录 | 内容 |
-|------|------|
-| `skills/` / `sub-agents/` / `output-styles/` / `sdk/` / `mcp/` | 五大扩展机制的分册开发指南 |
-| `references/` | 跨机制横切内容（如 `extension-overview.md` —— 概览对比、共享最佳实践、速查卡片） |
-| `docs/` | 协议、架构与命令手册；含 `agents/` 子目录（给 agent 自己看的工作流约定） |
-| `.scratch/` | 临时工作区，已被 `.gitignore` 排除；其中 `archive-<日期>/` 统一收纳归档物 |
-| `README.md` | 入口与索引；任何文档增减必须同步更新 |
+A **documentation-only knowledge base** for Claude Code extension development. There is no application code, no build, no tests, no linter. The only executable artifact is `sdk/examples/offline-agent/agent.py` (a standalone demo for Claude Agent SDK's offline-mode usage).
 
-完整索引见 [`README.md`](README.md)。
+Five top-level extension mechanisms are covered:
 
----
+- `skills/`, `sub-agents/`, `output-styles/`, `sdk/`, `mcp/`
+- Plus cross-cutting topics: `references/extension-overview.md`, `docs/agent-protocols.md`, `docs/rag-knowledge-architecture.md`, `docs/claude-commands.md`
 
-## 3. Agent 工作流约定
+`README.md` is the authoritative index. Any change to document structure or filenames must update the three places it appears: tree diagram, content index, and quick-navigation table.
 
-### 3.1 Issue tracker
+## Skills vs. documentation
 
-Issues 以本地 markdown 形式存放在 `.scratch/<feature>/`。详见 [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md)。
+Each top-level `*-guide.md` is **the canonical developer guide for one mechanism**. But `skills/design-review/` is also a *working skill* — its `SKILL.md` can be installed and triggered by Claude Code itself. When working in `skills/`, distinguish between "guide about skills" (the dev doc) and "actual skill" (a `SKILL.md` package). The latter requires the directory layout `SKILL.md` + `references/` (optional) + `README.md` (optional).
 
-### 3.2 Triage labels
+## Two `docs/agents/` conventions
 
-默认标签：`needs-triage`、`needs-info`、`ready-for-agent`、`ready-for-human`、`wontfix`。详见 [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md)。
+These docs are **for agents operating in this repo**, not for end users:
 
-### 3.3 Domain docs（懒加载约定）
+- `docs/agents/issue-tracker.md` — issues live under `.scratch/<feature>/`
+- `docs/agents/triage-labels.md` — default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`
+- `docs/agents/domain.md` — declares a lazy-loading convention: `CONTEXT.md` at repo root and `docs/adr/` for ADRs are **created on demand** by `/grill-with-docs` when domain terms or decisions get resolved. If absent, proceed silently — do not flag, do not propose to create.
 
-- 约定结构：仓库根的 **`CONTEXT.md`** + **`docs/adr/`** 目录
-- **懒加载**：两者均由 `/grill-with-docs` 在领域术语或决策实际被解决时按需创建；缺失是正常状态
-- agents 在缺失时应**静默处理**：不要主动指出文件不存在，不要主动建议创建
-- 详见 [`docs/agents/domain.md`](docs/agents/domain.md)
+## `.scratch/` has two hidden roles
 
----
+The whole `.scratch/` tree is `.gitignore`d, which hides the fact that it serves two distinct purposes:
 
-## 4. 整理原则（沉淀自本次会话）
+1. **Active work-in-progress** — `.scratch/<feature>/` holds PRDs and issue markdown for the feature currently being documented (e.g. `.scratch/output-style-section/` contains the PRD and issue trail for `output-styles/development-guide.md`)
+2. **Archive** — `.scratch/archive-<YYYY-MM-DD>/` accumulates files retired during a cleanup session (knowledge is moved, never deleted)
 
-每次对仓库进行结构/内容变更前，先用以下清单判断：
+When triaging `.scratch/`, distinguish these two before deleting anything.
 
-1. **占位符文件**（`_placeholder.md` 等）：如果同目录已有完整指南，直接删除；否则保留作为脚手架标记
-2. **内容重复**：先比对**章节结构**（`grep -nE "^#{1,3} "`），90% 重叠即视为冗余 → 抽差异化部分到独立文件 + 归档旧文件 + 更新索引
-3. **主题边界**：不属于"Claude Code 扩展开发"主题的（如营销报告、一次性截图工作区）→ 归档到 `.scratch/archive-<日期>/`，不放回主题目录
-4. **README 索引**：任何文档增减必须同步 `README.md` 的"目录结构 / 内容索引 / 快速导航"三处
-5. **悬挂引用**：删/移文件后必须全仓 `git grep` 旧路径名，修复残留引用
-6. **提交粒度**：结构变更 / 卫生修复 / 索引更新尽量分 commit，事故回滚粒度更细
+## The only runnable code
 
----
+`sdk/examples/offline-agent/agent.py` demonstrates a three-tier offline validation pattern (Level 0: `check` / Level 1: `mock` / Level 2: `live`). Run from inside that directory; see `sdk/examples/offline-agent/README.md` for the design rationale. Required env var for Level 2: `ANTHROPIC_API_KEY` (template at `.env.example`).
 
-## 5. 归档与卫生
+Python compile artifacts (`__pycache__/`, `*.py[cod]`) are gitignored — if you see them as untracked, the `.gitignore` rule is missing; add the rule rather than `git rm`-ing individual files.
 
-### 5.1 归档目录约定
+## Content conventions
 
-- 路径：`.scratch/archive-<日期>/`
-- 日期格式：`YYYY-MM-DD`（与 commit 日期对齐）
-- 每次新整理产生的归档物放到当日目录，不混进历史目录
-- 归档内容**不删除**（知识库不回收历史，只移出主题目录），方便回溯
+- Each `*-guide.md` opens with a TOC and follows a single numbering scheme across all sections
+- Code samples use fenced blocks with explicit language tags
+- Cross-document references use relative paths (`../skills/development-guide.md`)
+- Chinese is the primary language; technical terms and identifiers stay in English
+- No "Common Development Tasks" / "Tips" / "Support" filler sections
 
-### 5.2 `.gitignore` 维护
+## Things that look broken but are intentional
 
-- Python 示例在 `sdk/examples/`，必须包含：`__pycache__/`、`*.py[cod]`、`*$PYTHON_TAG/`
-- 任何语言产物加入前先确认 `.gitignore` 已有规则；`git status` 出现 untracked 时**优先补规则而非 `git rm`**
-- 验证手段：`git check-ignore -v <path>` 确认规则命中
+- No `CONTEXT.md` and no `docs/adr/` directory at the repo root → see `docs/agents/domain.md`, lazy-loaded
+- `references/extension-overview.md` is short (~190 lines) while `skills/` and `sub-agents/` guides are 20-60 KB → that's by design; the overview covers only cross-mechanism concerns
+- Historical files (`marketing-3x-report.md`, `extension-guide.md`) live under `.scratch/archive-2026-07-05/` rather than being deleted → preserved for traceability
