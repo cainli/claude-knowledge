@@ -25,3 +25,8 @@ build/
 *.log
 .env
 .env.local
+
+# Python (examples under sdk/examples/)
+__pycache__/
+*.py[cod]
+*$PYTHON_TAG/
