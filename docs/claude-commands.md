@@ -665,5 +665,5 @@ Shift+Tab → /doctor → /usage
 
 **版本**:v1.0
 **整理日期**:2026-07-05
-**数据来源**:`claude-slash-command.md`(原始 PM 视角实操指南)+ 本次对话验证
+**数据来源**:根目录 `claude-slash-command.md`(PM 视角实操指南,已并入本文)+ 本次对话验证
 **维护建议**:Claude Code 命令列表随版本更新,建议每季度复核一次

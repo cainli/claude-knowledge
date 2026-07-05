@@ -9,12 +9,14 @@ claude-knowledge/
 ├── skills/             # Skill 开发
 ├── sub-agents/         # Sub-Agent 开发
 ├── output-styles/      # Output Style 开发
-├── sdk/                # Agent SDK
+├── sdk/                # Agent SDK（含 examples/offline-agent）
 ├── mcp/                # MCP Server
 ├── references/         # 综合参考文档
-└── docs/               # 协议与架构专题
-    ├── agent-protocols.md          # A2A + MCP + Claude 集成
-    └── rag-knowledge-architecture.md # RAG / NotebookLM 范式 / 向量库
+└── docs/               # 协议、架构与命令手册
+    ├── agent-protocols.md              # A2A + MCP + Claude 集成
+    ├── rag-knowledge-architecture.md   # RAG / NotebookLM 范式 / 向量库
+    ├── claude-commands.md              # Slash Command 完整手册（PM 实操视角）
+    └── agents/                         # 给 Agent 自己看的工作流约定
 ```
 
 ## 内容索引
@@ -50,12 +52,14 @@ claude-knowledge/
 |------|------|
 | [development-guide.md](mcp/development-guide.md) | MCP Server 完整开发指南：协议基础、stdio/HTTP/WebSocket 三种 transport、与 Claude Code 集成、OAuth、Tool Search、安全最佳实践 |
 
-### [docs/](docs/) — 协议与架构专题
+### [docs/](docs/) — 协议、架构与命令手册
 
 | 文档 | 说明 |
 |------|------|
 | [agent-protocols.md](docs/agent-protocols.md) | A2A 协议（v1.0）：核心概念、Agent Card、Task/Message/Artifact、与 MCP 的差异与互补、与 Claude 的集成模式 |
 | [rag-knowledge-architecture.md](docs/rag-knowledge-architecture.md) | RAG 架构：NotebookLM 范式、演进史（朴素 → Advanced → Agentic → Graph）、Chunking、Embedding、向量库选型、Claude Agent 集成 |
+| [claude-commands.md](docs/claude-commands.md) | Claude Code Slash Command 完整手册：三层使用频率分级、五个核心心智模型、十大高频场景、命令关系图、PM 视角核心洞察 |
+| [agents/](docs/agents/) | 给 Agent 自己看的工作流约定（issue-tracker、triage-labels、domain） |
 
 ### [references/](references/) — 综合参考
 
@@ -76,6 +80,7 @@ claude-knowledge/
 | 编程式构建自动化 agent（Python/TS） | Agent SDK | [sdk/development-guide.md](sdk/development-guide.md) |
 | 跨框架 / 跨厂商的 agent 协作 | A2A 协议 | [docs/agent-protocols.md](docs/agent-protocols.md) |
 | 给 agent 接入私有知识库（Notion / Confluence / 代码） | RAG + MCP | [docs/rag-knowledge-architecture.md](docs/rag-knowledge-architecture.md) |
+| 用好 Claude Code 的命令、快捷键、工作流 | Slash Command | [docs/claude-commands.md](docs/claude-commands.md) |
 | 项目固定约定 | CLAUDE.md | Claude Code 内置功能 |
 | 浏览器自动化测试 | Sub-Agent + MCP | [sub-agents/](sub-agents/) + [mcp/](mcp/) |
 | CI/CD 中的自动化任务 | Agent SDK (Headless) | [sdk/ §12-14](sdk/development-guide.md#12-headless--cli-模式) |
