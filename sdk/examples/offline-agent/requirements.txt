@@ -1,0 +1,6 @@
+# Claude Agent SDK 最小依赖
+# Python 3.10+
+#
+# 离线安装（依赖已缓存到 ./offline-wheels/）：
+#   pip install --no-index --find-links=./offline-wheels/ -r requirements.txt
+claude-agent-sdk>=0.2.111
