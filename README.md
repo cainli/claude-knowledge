@@ -65,7 +65,7 @@ claude-knowledge/
 
 | 文档 | 说明 |
 |------|------|
-| [extension-guide.md](references/extension-guide.md) | Skill + Sub-Agent 合并版完全指南，含对比选择和速查卡片 |
+| [extension-overview.md](references/extension-overview.md) | Skill vs Sub-Agent 对比、共享最佳实践、跨机制排错、变量与速查卡片 |
 
 ## 快速导航
 
@@ -84,7 +84,7 @@ claude-knowledge/
 | 项目固定约定 | CLAUDE.md | Claude Code 内置功能 |
 | 浏览器自动化测试 | Sub-Agent + MCP | [sub-agents/](sub-agents/) + [mcp/](mcp/) |
 | CI/CD 中的自动化任务 | Agent SDK (Headless) | [sdk/ §12-14](sdk/development-guide.md#12-headless--cli-模式) |
-| 不确定用哪个 | 先看对比 | [references/extension-guide.md](references/extension-guide.md) §1-2 |
+| 不确定用哪个 | 先看对比 | [references/extension-overview.md](references/extension-overview.md) §1-2 |
 
 **扩展机制对比**
 

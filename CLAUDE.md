@@ -12,3 +12,5 @@ Default role names: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 ### Domain docs
 Single-context — one `CONTEXT.md` at the repo root + `docs/adr/` for ADRs. See `docs/agents/domain.md`.
+
+> **Note**: Both files are created lazily by `/grill-with-docs` when domain terms or decisions actually get resolved. If absent, agents should proceed silently — do not flag their absence or suggest creating them upfront.
