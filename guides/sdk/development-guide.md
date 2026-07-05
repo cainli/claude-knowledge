@@ -1514,5 +1514,5 @@ if isinstance(msg, SystemMessage) and msg.subtype == "init":
 - **[离线示例工程](./examples/offline-agent/)** — 断网可验证 SDK 装载与循环骨架的最小示例
 - [MCP Server 开发指南](../mcp/development-guide.md) — 协议层、stdio/HTTP transport、常见 server
 - [Sub-Agent 开发指南](../sub-agents/development-guide.md) — 在 Claude Code 里直接定义 sub-agent
-- [Agent 协议与多 Agent 系统（A2A）](../docs/agent-protocols.md) — 跨框架、跨厂商的 agent 互操作
-- [RAG 与知识管理架构](../docs/rag-knowledge-architecture.md) — NotebookLM 范式、向量数据库、agent 集成
+- [Agent 协议与多 Agent 系统（A2A）](../../topics/agent-protocols.md) — 跨框架、跨厂商的 agent 互操作
+- [RAG 与知识管理架构](../../topics/rag-knowledge-architecture.md) — NotebookLM 范式、向量数据库、agent 集成

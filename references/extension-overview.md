@@ -1,67 +1,73 @@
-# Claude Code 扩展机制：概览与速查
+# Claude Code 扩展机制：概览与对比
 
-> **本文定位**：跨 Skill / Sub-Agent 两个扩展机制的**对比视角** + **共享最佳实践** + **速查卡片**。
-> 各机制本身的完整开发指南请看：
-> - Skill → [skills/development-guide.md](../skills/development-guide.md)
-> - Sub-Agent → [sub-agents/development-guide.md](../sub-agents/development-guide.md)
+> **本文定位**：跨 Skill / Sub-Agent / Output Style / MCP Server / Agent SDK **五大扩展机制**的对比视角与共享最佳实践。
 >
-> 提炼自早期合并版 `references/extension-guide.md`，于 2026-07-05 拆分为各自指南 + 本文。
+> 各机制的完整开发指南请看 `guides/<mechanism>/development-guide.md`。变量与速查卡片见 [quick-reference-cards.md](./quick-reference-cards.md)。
 
 ---
 
-## 一、两大扩展机制概览
+## 一、五大扩展机制概览
 
-Claude Code 提供两种核心扩展机制来增强 AI 助手的能力：
+Claude Code 提供五种核心扩展机制来增强 AI 助手的能力：
 
-| 维度 | Skill | Sub-Agent |
-|------|-------|-----------|
-| **本质** | 注入到当前上下文的指令/知识 | 在独立上下文窗口中运行的专业代理 |
-| **上下文** | 注入到主对话 | 完全隔离的独立窗口 |
-| **工具限制** | 无（继承主对话） | 可精确控制白名单/黑名单 |
-| **模型** | 继承主对话 | 可独立指定 haiku/sonnet/opus |
-| **嵌套** | 可在主对话中运行 | **不能**嵌套调用其他 Sub-Agent |
-| **生命周期** | 按需加载到上下文，压缩时保留前 5,000 token | 独立会话，完成后返回摘要 |
-| **适用场景** | 工作流、领域知识、标准化操作 | 大量输出隔离、工具限制、专业任务 |
-| **文件格式** | Markdown + YAML frontmatter | Markdown + YAML frontmatter |
-| **存放位置** | `.claude/skills/<name>/SKILL.md` | `.claude/agents/<name>.md` |
+| 维度 | Skill | Sub-Agent | Output Style | MCP Server | Agent SDK |
+|------|-------|-----------|--------------|------------|-----------|
+| **本质** | 注入到上下文的指令/知识 | 独立窗口运行的专业代理 | 附加到 system prompt 的风格定义 | 暴露给 Claude 的工具集 | 你的 Python/TS 程序 |
+| **上下文** | 注入主对话 | 完全隔离 | 注入主对话（追加 system prompt） | 工具暴露在主对话 | 你控制的完整进程 |
+| **工具限制** | 无（继承主对话） | 精确白/黑名单 | 无 | 由 server 决定 | 精确控制 |
+| **模型** | 继承主对话 | 可独立指定 | 继承主对话 | 继承主对话 | 可独立指定 |
+| **嵌套** | 可在主对话中运行 | **不能**嵌套其他 Sub-Agent | 可与其他机制叠加 | 可在 Skill / Agent / SDK 中加载 | 可加载任意其他机制 |
+| **生命周期** | 按需加载，压缩时保留前 5,000 token | 独立会话，完成后返回摘要 | 持续生效，需 `/clear` | 长驻进程或按需拉起 | 你自己控制 |
+| **适用场景** | 工作流、领域知识、标准化操作 | 大输出隔离、工具限制、专业任务 | 持续风格偏好（语气、详略、表达模式） | 外部系统接入（API、DB、工具） | 程序化 agent 自动化 |
+| **文件格式** | Markdown + YAML frontmatter | Markdown + YAML frontmatter | Markdown + YAML frontmatter | JSON-RPC 协议 | 你的代码 |
+| **存放位置** | `.claude/skills/<name>/SKILL.md` | `.claude/agents/<name>.md` | `.claude/output-styles/<name>.md` | 由 server 决定 | 你的仓库内 |
 
-**两者可以协作**：Sub-Agent 可通过 `skills` 字段预加载 Skill 内容，结合隔离执行与领域知识。
+**协同关系**：
+- Sub-Agent 可通过 `skills` 字段预加载 Skill 内容（知识 + 隔离）。
+- Skill 可通过动态注入（`` !`cmd` ``）调用 MCP 提供的工具。
+- Agent SDK 可加载任意其他四种机制（Skill / Agent / MCP / Output Style）。
 
-## 二、如何选择：Skill vs Sub-Agent vs CLAUDE.md
+---
 
-| 维度 | CLAUDE.md | Skill | Sub-Agent |
-|------|-----------|-------|-----------|
-| **加载时机** | 始终加载 | 按需加载 | 任务委派时创建 |
-| **上下文成本** | 始终消耗 | 仅触发时消耗 | 独立窗口，不占主上下文 |
-| **适合内容** | 项目事实、约定 | 操作流程、专业知识 | 独立任务、大量输出 |
-| **可复用性** | 项目绑定 | 可跨项目共享 | 可跨项目共享 |
-| **工具控制** | 无 | 可配 `allowed-tools` | 精确白名单/黑名单 |
-| **触发机制** | 自动 | 自动或手动 `/skill-name` | 自动或手动 `@agent-name` |
+## 二、如何选择
+
+| 维度 | CLAUDE.md | Skill | Sub-Agent | Output Style | MCP | Agent SDK |
+|------|-----------|-------|-----------|--------------|-----|-----------|
+| **加载时机** | 始终加载 | 按需加载 | 任务委派时 | 启动 + `/config` | 启动 / 按需 | 程序启动 |
+| **上下文成本** | 始终消耗 | 仅触发时消耗 | 独立窗口，不占主上下文 | 始终附加 | 工具描述按需 | 你自己管 |
+| **适合内容** | 项目事实、约定 | 操作流程、专业知识 | 独立任务、大量输出 | 改变怎么说 | 外部系统对接 | 自动化流水线 |
+| **可复用性** | 项目绑定 | 可跨项目 | 可跨项目 | 可跨项目 | 可跨项目 | 可跨项目 |
+| **工具控制** | 无 | 可配 `allowed-tools` | 精确白/黑名单 | 无 | 由 server 决定 | 精确控制 |
+| **触发机制** | 自动 | 自动或 `/skill-name` | 自动或 `@agent-name` | `/config` 选 | 工具调用 | 程序调用 |
 
 **决策路径**：
 
-- 项目固定约定 → CLAUDE.md
-- 可复用的工作流/知识 → Skill
+- 项目固定约定 → `CLAUDE.md`
+- 可复用的工作流 / 知识 → Skill
 - 需要隔离上下文或限制工具 → Sub-Agent
-- 需要领域知识 + 隔离执行 → Sub-Agent + 预加载 Skill
+- 改变持续的语气 / 表达模式 → Output Style
+- 让 Claude 访问外部系统 → MCP Server
+- 程序化构建自动化 agent → Agent SDK
 
 ---
 
 ## 三、共享最佳实践
 
-### Description 编写（两者通用）
+### Description 编写
 
 - 描述**何时使用**，而非**做什么**
 - 包含具体症状、场景和关键词
-- 适当"推销" —— Claude 倾向不触发
+- 适当"推销"——Claude 倾向不触发
 - 第三人称
 - Skill 的 description 上限约 1,536 字符，关键用例放前面
 
 ### 命名规范
 
 ```
-Skill:   目录名决定命令名，如 .claude/skills/deploy/SKILL.md → /deploy
-Agent:   name 字段决定标识，小写字母 + 连字符，如 code-reviewer
+Skill:        目录名决定命令名，如 .claude/skills/deploy/SKILL.md → /deploy
+Sub-Agent:    name 字段决定标识，小写字母 + 连字符，如 code-reviewer
+Output Style: 文件名（不含 .md）= name，如 concise.md → "concise"
+MCP Server:   配置中的 key 名（小写连字符）
 ```
 
 ### 工具最小化
@@ -83,11 +89,13 @@ tools: Read, Write, Edit, Bash, Grep, Glob, ...
 
 ### 版本控制
 
-项目级 Skill 和 Sub-Agent 应提交到 Git 与团队共享：
+项目级 Skill / Sub-Agent / Output Style 应提交到 Git 与团队共享：
 
 ```bash
-git add .claude/skills/ .claude/agents/
+git add .claude/skills/ .claude/agents/ .claude/output-styles/
 ```
+
+---
 
 ## 四、常见问题与排错
 
@@ -129,57 +137,40 @@ git add .claude/skills/ .claude/agents/
 **Plugin Sub-Agent 的限制？**
 不支持 `hooks`、`mcpServers`、`permissionMode`。需要时复制到 `.claude/agents/` 或 `~/.claude/agents/`。
 
-**如何跨项目共享？**
-放到 `~/.claude/agents/`（用户级），或创建 Plugin 分发。
+### Output Style 问题
+
+**选完 style 不生效？**
+必须跑一次 `/clear` 或重启 session。Output Style 在启动时附加到 system prompt，不在运行时切换。
+
+**想保留软件工程能力**：`keep-coding-instructions: true`。只在改"怎么说"时为 true；改"做什么"时为 false。
+
+### MCP Server 问题
+
+**server 启动失败**：
+
+1. 检查 stdio/HTTP transport 配置
+2. 验证 `.mcp.json` 文件位置
+3. 用 `claude --debug` 启动看错误
+
+**OAuth 流程卡住**：确认 redirect URI 与 `claude.ai/oauth/callback` 一致。
+
+### Agent SDK 问题
+
+**会话续不上**：`continue_conversation: true`（TS）或 `continue: true` 默认会续当前目录最近 session。显式 `resume: "<session-id>"` 更可靠。
+
+**headless 跑挂**：先在交互模式确认逻辑，再切 headless。
 
 ---
 
-## 五、快速参考卡片
+## 五、与其他参考资料
 
-```
-┌──────────────────────────────────────────────────────────┐
-│           Claude Code 扩展开发速查                         │
-├──────────────────────────────────────────────────────────┤
-│                                                          │
-│  SKILL                                                   │
-│  ├ 存放: .claude/skills/<name>/SKILL.md                  │
-│  ├ 调用: /skill-name 或自动触发                           │
-│  ├ 必填: name, description                               │
-│  ├ 核心: description 是触发关键，要具体且主动              │
-│  ├ 高级: 动态注入 !`cmd`，参数 $name/$N/$ARGUMENTS        │
-│  └ 附属: references/, scripts/, examples/                │
-│                                                          │
-│  SUB-AGENT                                               │
-│  ├ 存放: .claude/agents/<name>.md 或 ~/.claude/agents/   │
-│  ├ 调用: @agent-name / 自然语言 / --agent CLI             │
-│  ├ 必填: name, description                               │
-│  ├ 模型: haiku(快) | sonnet(平衡) | opus(强) | inherit    │
-│  ├ 记忆: user(跨项目) | project(Git共享) | local          │
-│  ├ 运行: 前台(阻塞) | 后台(并发)                          │
-│  ├ 隔离: isolation: worktree                             │
-│  └ Fork: CLAUDE_CODE_FORK_SUBAGENT=1（继承完整对话）      │
-│                                                          │
-│  选择决策                                                 │
-│  ├ 项目固定约定     → CLAUDE.md                           │
-│  ├ 可复用工作流/知识 → Skill                              │
-│  ├ 隔离上下文/限工具 → Sub-Agent                          │
-│  └ 知识 + 隔离       → Sub-Agent + skills 预加载          │
-└──────────────────────────────────────────────────────────┘
-```
+| 文档 | 内容 |
+|------|------|
+| [quick-reference-cards.md](./quick-reference-cards.md) | ASCII 速查卡 + 变量速查表（本文 §5 旧内容，独立成文） |
+| [topics/agent-protocols.md](../topics/agent-protocols.md) | A2A、MCP、Claude 集成模式（协议层视角） |
+| [topics/slash-commands.md](../topics/slash-commands.md) | Slash Command 完整手册（PM 实操视角） |
+| [topics/rag-knowledge-architecture.md](../topics/rag-knowledge-architecture.md) | 给 agent 接入私有知识库 |
 
 ---
 
-## 六、变量速查
-
-| 变量 | 适用 | 说明 | 示例 |
-|------|------|------|------|
-| `$ARGUMENTS` | Skill | 所有参数 | `/fix 123 urgent` → `123 urgent` |
-| `$0`, `$1`... | Skill | 第 N 个参数 | `/fix 123 urgent` → `$0`=123 |
-| `$name` | Skill | 命名参数 | `arguments: [id]` → `$id`=123 |
-| `${CLAUDE_SESSION_ID}` | Skill | 会话 ID | `abc-123-def` |
-| `${CLAUDE_EFFORT}` | Skill | 推理强度 | `high` |
-| `${CLAUDE_SKILL_DIR}` | Skill | Skill 目录 | `/Users/x/.claude/skills/my-skill` |
-| `CLAUDE_CODE_SUBAGENT_MODEL` | Agent | 全局子代理模型 | `haiku` |
-| `CLAUDE_CODE_FORK_SUBAGENT` | Agent | 启用 Fork 模式 | `1` |
-| `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS` | Agent | 禁用后台任务 | `1` |
-| `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` | Agent | 压缩阈值 | `50` |
+> **维护提醒**：本仓库本身的命名与目录规约见 [CONTRIBUTING.md](../CONTRIBUTING.md)。给 agent 自己看的工作流约定见 [.agents/README.md](../.agents/README.md)。

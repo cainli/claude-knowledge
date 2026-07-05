@@ -928,7 +928,7 @@ Claude Agent SDK + Agent Teams
 
 ## 相关文档
 
-- [MCP Server 开发指南](../mcp/development-guide.md) — 把知识库暴露成 MCP 给 Claude
-- [Agent SDK 完整指南](../sdk/development-guide.md) — Claude 作为 agent 的运行时
+- [MCP Server 开发指南](../guides/mcp/development-guide.md) — 把知识库暴露成 MCP 给 Claude
+- [Agent SDK 完整指南](../guides/sdk/development-guide.md) — Claude 作为 agent 的运行时
 - [Agent 协议与多 Agent 系统](agent-protocols.md) — agent 怎么协作
-- [Sub-Agent 开发指南](../sub-agents/development-guide.md) — Claude 内的多 agent 协作
+- [Sub-Agent 开发指南](../guides/sub-agents/development-guide.md) — Claude 内的多 agent 协作

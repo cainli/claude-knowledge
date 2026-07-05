@@ -445,7 +445,7 @@ Claude Code 自带的 [Agent Teams](https://code.claude.com/docs/en/agent-teams)
 
 ❌ 单 agent + 多个工具 → 用 MCP
 ❌ 单一框架内的多 agent → 用框架原生（LangGraph subgraphs、CrewAI crews）
-❌ 同一 Claude Code 内多个 sub-agent → 用 [Sub-Agent](../sub-agents/development-guide.md)
+❌ 同一 Claude Code 内多个 sub-agent → 用 [Sub-Agent](../guides/sub-agents/development-guide.md)
 ❌ 简单的请求-响应 API → 用 REST / GraphQL
 
 ---
@@ -659,7 +659,7 @@ Claude Code 用：
 
 ## 相关文档
 
-- [MCP Server 开发指南](../mcp/development-guide.md) — agent ↔ tool 协议
-- [Agent SDK 完整指南](../sdk/development-guide.md) — 在 Claude 上构建 agent
-- [Sub-Agent 开发指南](../sub-agents/development-guide.md) — Claude Code 内的 sub-agent
+- [MCP Server 开发指南](../guides/mcp/development-guide.md) — agent ↔ tool 协议
+- [Agent SDK 完整指南](../guides/sdk/development-guide.md) — 在 Claude 上构建 agent
+- [Sub-Agent 开发指南](../guides/sub-agents/development-guide.md) — Claude Code 内的 sub-agent
 - [RAG 与知识管理架构](rag-knowledge-architecture.md) — agent 怎么读你的私有知识

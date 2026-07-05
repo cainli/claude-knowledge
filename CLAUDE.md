@@ -1,57 +1,25 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+## 这是什么仓库
 
----
+纯文档知识库，覆盖 Claude Code 五大扩展机制（Skill / Sub-Agent / Output Style / MCP / Agent SDK）+ 周边主题（协议、RAG、命令手册）。
 
-## What this repo is
+完整说明见 [README.md](./README.md)。命名/目录/写法规约见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
-A **documentation-only knowledge base** for Claude Code extension development. There is no application code, no build, no tests, no linter. The only executable artifact is `sdk/examples/offline-agent/agent.py` (a standalone demo for Claude Agent SDK's offline-mode usage).
+## 工作约定
 
-Five top-level extension mechanisms are covered:
+仓库自身的工作流约定（issue 跟踪、triage、领域术语）见 [.agents/README.md](./.agents/README.md)。
 
-- `skills/`, `sub-agents/`, `output-styles/`, `sdk/`, `mcp/`
-- Plus cross-cutting topics: `references/extension-overview.md`, `docs/agent-protocols.md`, `docs/rag-knowledge-architecture.md`, `docs/claude-commands.md`
+临时工作目录 `.scratch/` 同时承担 WIP 和归档两种角色——详见该目录内 README。
 
-`README.md` is the authoritative index. Any change to document structure or filenames must update the three places it appears: tree diagram, content index, and quick-navigation table.
+## 可执行代码
 
-## Skills vs. documentation
+仅 [guides/sdk/examples/offline-agent/agent.py](./guides/sdk/examples/offline-agent/agent.py)。
 
-Each top-level `*-guide.md` is **the canonical developer guide for one mechanism**. But `skills/design-review/` is also a *working skill* — its `SKILL.md` can be installed and triggered by Claude Code itself. When working in `skills/`, distinguish between "guide about skills" (the dev doc) and "actual skill" (a `SKILL.md` package). The latter requires the directory layout `SKILL.md` + `references/` (optional) + `README.md` (optional).
+Python 编译产物（`__pycache__/`、`*.py[cod]`）已在 `.gitignore`。看到这些文件以 untracked 状态出现，说明 `.gitignore` 规则缺失，**补规则而不是 `git rm`**。
 
-## Two `docs/agents/` conventions
+## 已知但不要修的"问题"
 
-These docs are **for agents operating in this repo**, not for end users:
-
-- `docs/agents/issue-tracker.md` — issues live under `.scratch/<feature>/`
-- `docs/agents/triage-labels.md` — default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`
-- `docs/agents/domain.md` — declares a lazy-loading convention: `CONTEXT.md` at repo root and `docs/adr/` for ADRs are **created on demand** by `/grill-with-docs` when domain terms or decisions get resolved. If absent, proceed silently — do not flag, do not propose to create.
-
-## `.scratch/` has two hidden roles
-
-The whole `.scratch/` tree is `.gitignore`d, which hides the fact that it serves two distinct purposes:
-
-1. **Active work-in-progress** — `.scratch/<feature>/` holds PRDs and issue markdown for the feature currently being documented (e.g. `.scratch/output-style-section/` contains the PRD and issue trail for `output-styles/development-guide.md`)
-2. **Archive** — `.scratch/archive-<YYYY-MM-DD>/` accumulates files retired during a cleanup session (knowledge is moved, never deleted)
-
-When triaging `.scratch/`, distinguish these two before deleting anything.
-
-## The only runnable code
-
-`sdk/examples/offline-agent/agent.py` demonstrates a three-tier offline validation pattern (Level 0: `check` / Level 1: `mock` / Level 2: `live`). Run from inside that directory; see `sdk/examples/offline-agent/README.md` for the design rationale. Required env var for Level 2: `ANTHROPIC_API_KEY` (template at `.env.example`).
-
-Python compile artifacts (`__pycache__/`, `*.py[cod]`) are gitignored — if you see them as untracked, the `.gitignore` rule is missing; add the rule rather than `git rm`-ing individual files.
-
-## Content conventions
-
-- Each `*-guide.md` opens with a TOC and follows a single numbering scheme across all sections
-- Code samples use fenced blocks with explicit language tags
-- Cross-document references use relative paths (`../skills/development-guide.md`)
-- Chinese is the primary language; technical terms and identifiers stay in English
-- No "Common Development Tasks" / "Tips" / "Support" filler sections
-
-## Things that look broken but are intentional
-
-- No `CONTEXT.md` and no `docs/adr/` directory at the repo root → see `docs/agents/domain.md`, lazy-loaded
-- `references/extension-overview.md` is short (~190 lines) while `skills/` and `sub-agents/` guides are 20-60 KB → that's by design; the overview covers only cross-mechanism concerns
-- Historical files (`marketing-3x-report.md`, `extension-guide.md`) live under `.scratch/archive-2026-07-05/` rather than being deleted → preserved for traceability
+- 无 `CONTEXT.md`、无 `docs/adr/` 目录——由 `/grill-with-docs` 按需懒加载（详见 [.agents/domain.md](./.agents/domain.md)）。不要主动创建、不要建议创建。
+- `.scratch/` 内容不入仓——这是设计，不是 bug。
+- 历史归档文件（如 `.scratch/archive-2026-07-05/`）永不删除——保留可追溯性。

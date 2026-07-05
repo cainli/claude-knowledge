@@ -49,7 +49,7 @@
 ❌ **不适合：**
 - 只需要操作本地文件（用内置 Read/Write/Edit 即可）
 - 只是想定义一个 Python 函数供 Claude 调用 → 用 [Agent SDK 的 SDK MCP server](../sdk/development-guide.md#6-自定义工具sdk-mcp-server)
-- 跨 agent 系统通信 → 用 [A2A 协议](../docs/agent-protocols.md)
+- 跨 agent 系统通信 → 用 [A2A 协议](../../topics/agent-protocols.md)
 
 ---
 
@@ -980,6 +980,6 @@ claude mcp add --transport http firecrawl https://mcp.firecrawl.dev/mcp \
 ## 相关文档
 
 - [Agent SDK 完整指南 §7](../sdk/development-guide.md#7-连接外部-mcp-server) — 在 SDK 中接入 MCP
-- [Agent 协议与多 Agent 系统](../docs/agent-protocols.md) — A2A 协议，与 MCP 互补的 agent 互操作
+- [Agent 协议与多 Agent 系统](../../topics/agent-protocols.md) — A2A 协议，与 MCP 互补的 agent 互操作
 - [MCP 官方协议](https://modelcontextprotocol.io/) — 完整规范
 - [Claude Code MCP 文档](https://code.claude.com/docs/en/mcp) — Claude Code 官方 MCP 参考
